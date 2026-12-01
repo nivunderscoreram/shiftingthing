@@ -7,13 +7,14 @@ extends CharacterBody2D
 var jump_dict = {"frog": -400, "man": -300, "dagger": -300}
 var speed_dict = {"frog": 140, "man": 200, "dagger": 300}
 var if_dagger = true
+var respawn_point: Vector2
 @onready var playetr: CollisionShape2D = $playercollison
 @onready var knifte: CollisionShape2D = $knifecollison
 
 
 
 func _ready() -> void:
-	
+	respawn_point = global_position
 	character = "man"
 	jump_velocity = jump_dict["man"]
 	speed = speed_dict["man"]
@@ -21,8 +22,9 @@ func _ready() -> void:
 	set_collision_mask_value(2, false)
 	
 	
-func _process(delta: float) -> void:
-	pass
+func death():
+	global_position = respawn_point
+	velocity = Vector2.ZERO
 
 
 func _physics_process(delta: float) -> void:
@@ -55,6 +57,7 @@ func _physics_process(delta: float) -> void:
 		set_collision_mask_value(2, true)
 		knifte.set_deferred("disabled", false)
 		playetr.set_deferred("disabled", true)
+		$knifetimer.start()
 		
 	# gravity	
 	if not is_on_floor() and character != "dagger":
@@ -109,3 +112,15 @@ func _physics_process(delta: float) -> void:
 	
 
 	move_and_slide()
+
+
+func _on_knifetimer_timeout() -> void:
+	if character == "dagger":
+		character = "man"
+		jump_velocity = jump_dict["man"]
+		speed = speed_dict["man"]
+		$AnimatedSprite2D.play("man_idle")
+		set_collision_mask_value(2, false)
+		set_collision_mask_value(1, true)
+		knifte.set_deferred("disabled", true)
+		playetr.set_deferred("disabled", false)

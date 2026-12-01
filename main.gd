@@ -1,25 +1,13 @@
 extends Node
 
-
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
-
-
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	if %player.character == "dagger":
-		%boss.attackable = true
-	else:
-		%boss.attackable = false
-		
+	var active_boss = get_tree().get_first_node_in_group("boss")
+	if is_instance_valid(active_boss):
+		active_boss.attackable = (%player.character == "dagger")
 	if %player.character == "frog":
 		%mantilemap.hide()
-		%manskytile.hide()
 		%frogtilemap.show()
-		%frogskytile.show()
 	else:
 		%mantilemap.show()
-		%manskytile.show()
 		%frogtilemap.hide()
-		%frogskytile.hide()

@@ -1,21 +1,23 @@
-extends Node2D
+extends CharacterBody2D
 
 @export var speed = 100
-var direction = 0
-@onready var right: RayCast2D = $raycastright
-@onready var left: RayCast2D = $raycastleft
+@export var bounciness = 2
+var direction = Vector2.RIGHT
+var bounces = 0
 
 
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass # Replace with function body.
+	rotation = direction.angle() + PI / 2
 
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	if right.is_colliding():
-		queue_free()
-	
-	if left.is_colliding():
-		queue_free()
+func _physics_process(delta: float) -> void:
+	var collision := move_and_collide(direction * speed * delta)
+	if collision:
+		bounces += 1
+		if bounces > bounciness:
+			queue_free()
+			return
+		
+		direction = direction.bounce(collision.get_normal()).normalized()
+		rotation = direction.angle() + PI / 2
